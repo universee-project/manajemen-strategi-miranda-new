@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Management Dashboard | Miranda</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        :root { --primary: #d63384; --primary-soft: #fff0f3; --accent: #ff8da1; --sidebar-bg: #ffffff; --main-bg: #f8faff; --text-dark: #1e293b; --text-muted: #64748b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.2s ease-in-out; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--main-bg); color: var(--text-dark); height: 100vh; display: flex; overflow: hidden; }
+        .sidebar { width: 260px; background: var(--sidebar-bg); border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; padding: 30px 15px; z-index: 100; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 35px; padding-left: 10px; }
+        .brand-icon { width: 35px; height: 35px; background: linear-gradient(135deg, var(--accent), var(--primary)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 0.9em; }
+        .brand-text h2 { font-size: 1em; color: var(--primary); letter-spacing: -0.5px; }
+        .nav-group { margin-bottom: 25px; }
+        .nav-label { font-size: 0.6em; text-transform: uppercase; color: #94a3b8; font-weight: 800; margin-bottom: 10px; padding-left: 10px; letter-spacing: 1px; }
+        .nav-link { text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: var(--text-muted); border-radius: 10px; font-weight: 600; font-size: 0.8em; margin-bottom: 4px; }
+        .nav-link:hover { background: var(--primary-soft); color: var(--primary); }
+        .nav-link.active { background: var(--primary); color: white; box-shadow: 0 8px 15px rgba(214, 51, 132, 0.15); }
+        .main-panel { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .top-bar { height: 65px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; position: sticky; top: 0; z-index: 90; }
+        .profile-chip { display: flex; align-items: center; gap: 10px; background: white; padding: 5px 12px; border-radius: 50px; border: 1px solid #e2e8f0; cursor: pointer; }
+        .profile-chip:hover { border-color: var(--primary); background: var(--primary-soft); }
+        .profile-data { text-align: right; }
+        .profile-data h4 { font-size: 0.75em; color: var(--primary); font-weight: 700; line-height: 1.2; }
+        .profile-data p { font-size: 0.65em; color: var(--text-muted); font-weight: 600; }
+        .avatar { width: 28px; height: 28px; background: var(--primary-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 0.8em; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000; }
+        .id-card { background: white; width: 320px; border-radius: 25px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.3); animation: idPop 0.4s cubic-bezier(0.17, 0.89, 0.32, 1.28); }
+        @keyframes idPop { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .card-top { height: 100px; background: linear-gradient(135deg, var(--accent), var(--primary)); position: relative; }
+        .close-btn { position: absolute; top: 15px; right: 15px; color: white; cursor: pointer; font-size: 1em; opacity: 0.8; }
+        .card-main { padding: 50px 20px 25px; text-align: center; position: relative; }
+        .card-img { width: 80px; height: 80px; background: white; border-radius: 50%; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); padding: 4px; }
+        .card-img .inner { width: 100%; height: 100%; background: var(--primary-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 2em; }
+        .card-main h2 { color: var(--primary); font-size: 1.2em; margin-bottom: 3px; }
+        .card-main .npm-tag { color: var(--text-muted); font-size: 0.8em; font-weight: 700; margin-bottom: 15px; display: block; }
+        .card-details { background: #f8fafc; border-radius: 15px; padding: 12px; text-align: left; border: 1px solid #f1f5f9; }
+        .detail-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.75em; }
+        .detail-row span { color: #94a3b8; }
+        .detail-row b { color: var(--text-dark); }
+        .content { padding: 30px; max-width: 1100px; margin: 0 auto; width: 100%; flex: 1; }
+        .welcome-msg { margin-bottom: 35px; background: linear-gradient(135deg, #d63384 0%, #ff8da1 100%); padding: 40px; border-radius: 25px; color: white; position: relative; overflow: hidden; box-shadow: 0 15px 35px rgba(214, 51, 132, 0.15); }
+        .welcome-msg::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.2) 1px, transparent 1px); background-size: 20px 20px; opacity: 0.4; }
+        .welcome-msg h1 { font-size: 1.8em; font-weight: 800; position: relative; z-index: 1; }
+        .welcome-msg p { font-size: 0.9em; color: rgba(255,255,255,0.9); position: relative; z-index: 1; }
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 15px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; }
+        .stat-card i { width: 38px; height: 38px; background: var(--primary-soft); color: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1em; }
+        .stat-info h5 { font-size: 0.95em; font-weight: 700; }
+        .stat-info p { font-size: 0.7em; color: var(--text-muted); font-weight: 600; }
+        .instruction-label { font-size: 0.65em; text-transform: uppercase; color: var(--primary); font-weight: 800; letter-spacing: 1.5px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .chapters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+        .chapter-card { text-decoration: none; background: white; padding: 20px; border-radius: 18px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px; position: relative; }
+        .chapter-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 20px rgba(214, 51, 132, 0.05); }
+        .chapter-card h3 { color: var(--text-dark); font-size: 1em; font-weight: 700; padding-right: 25px; }
+        .chapter-card p { color: var(--text-muted); font-size: 0.75em; line-height: 1.5; }
+        .chapter-tag { font-size: 0.6em; background: var(--primary-soft); color: var(--primary); padding: 4px 10px; border-radius: 50px; font-weight: 800; width: fit-content; }
+        .go-btn { position: absolute; top: 25px; right: 20px; width: 28px; height: 28px; background: var(--primary-soft); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7em; opacity: 0.6; }
+        .chapter-card:hover .go-btn { opacity: 1; background: var(--primary); color: white; transform: scale(1.1); }
+        footer { text-align: center; padding: 30px; color: #94a3b8; font-size: 0.7em; border-top: 1px solid #e2e8f0; margin-top: 40px; background: white; }
+        @media (max-width: 1024px) { .sidebar { display: none; } }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+    <div class="modal-overlay" id="profileModal">
+        <div class="id-card">
+            <div class="card-top">
+                <i class="fa-solid fa-xmark close-btn" onclick="toggleModal()"></i>
+            </div>
+            <div class="card-main">
+                <div class="card-img">
+                    <div class="inner"><i class="fa-solid fa-user-tie"></i></div>
+                </div>
+                <h2>Miranda</h2>
+                <span class="npm-tag">NPM 202305028</span>
+                <div class="card-details">
+                    <div class="detail-row"><span>Semester</span> <b>6 (ENAM)</b></div>
+                    <div class="detail-row"><span>Status</span> <b>Mahasiswa Aktif</b></div>
+                    <div class="detail-row"><span>Tahun</span> <b>Akademik 2026</b></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="brand-text"><h2>MIRANDA SYS</h2></div>
+        </div>
+        <div class="nav-group">
+            <div class="nav-label">Navigation</div>
+            <a href="#" class="nav-link active"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="bab1.html" class="nav-link"><i class="fa-solid fa-folder-open"></i> Full Material</a>
+        </div>
+        <div class="nav-group">
+            <div class="nav-label">Modules</div>
+            <a href="bab1.html" class="nav-link"><i class="fa-solid fa-1"></i> Bab 01 Dasar</a>
+            <a href="bab2.html" class="nav-link"><i class="fa-solid fa-2"></i> Bab 02 Fungsi</a>
+            <a href="bab3.html" class="nav-link"><i class="fa-solid fa-3"></i> Bab 03 Visi Misi</a>
+            <a href="bab4.html" class="nav-link"><i class="fa-solid fa-4"></i> Bab 04 Audit</a>
+            <a href="bab5.html" class="nav-link"><i class="fa-solid fa-5"></i> Bab 05 Analisis</a>
+        </div>
+    </aside>
+    <main class="main-panel">
+        <header class="top-bar">
+            <div style="font-weight: 700; color: #94a3b8; font-size: 0.7em; letter-spacing: 0.5px;">PORTAL MATERI</div>
+            <div class="profile-chip" onclick="toggleModal()">
+                <div class="profile-data">
+                    <h4>Miranda</h4>
+                    <p>202305028</p>
+                </div>
+                <div class="avatar"><i class="fa-solid fa-id-badge"></i></div>
+            </div>
+        </header>
+        <section class="content">
+            <div class="welcome-msg">
+                <h1>MANAJEMEN STRATEGI</h1>
+                <p>Silakan akses materi di bawah ini untuk membaca konten lengkap.</p>
+            </div>
+            <div class="stats-row">
+                <div class="stat-card">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <div class="stat-info"><h5>05 Materi</h5><p>Materi</p></div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-award" style="color: #10b981; background: #ecfdf5;"></i>
+                    <div class="stat-info"><h5>Verified</h5><p>Tugas</p></div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-calendar-check" style="color: #3b82f6; background: #eff6ff;"></i>
+                    <div class="stat-info"><h5>Semester 6</h5><p>2026</p></div>
+                </div>
+            </div>
+            <div class="instruction-label">
+                <i class="fa-solid fa-hand-pointer"></i> pilih materi - klik untuk membuka
+            </div>
+            <div class="chapters-grid">
+                <a href="bab1.html" class="chapter-card">
+                    <span class="chapter-tag">01</span>
+                    <h3>Pengantar Manajemen Strategi</h3>
+                    <p>Definisi, ruang lingkup, proses, dan pentingnya manajemen strategi bagi organisasi modern.</p>
+                    <div class="go-btn"><i class="fa-solid fa-chevron-right"></i></div>
+                </a>
+                <a href="bab2.html" class="chapter-card">
+                    <span class="chapter-tag">02</span>
+                    <h3>Fungsi Manajemen Strategi</h3>
+                    <p>Perencanaan, pengorganisasian, pelaksanaan, pengendalian, dan fungsi inovasi strategis.</p>
+                    <div class="go-btn"><i class="fa-solid fa-chevron-right"></i></div>
+                </a>
+                <a href="bab3.html" class="chapter-card">
+                    <span class="chapter-tag">03</span>
+                    <h3>Komponen Visi, Misi & Tujuan</h3>
+                    <p>Cara merumuskan visi, 9 komponen misi Fred R. David, dan tujuan SMART perusahaan.</p>
+                    <div class="go-btn"><i class="fa-solid fa-chevron-right"></i></div>
+                </a>
+                <a href="bab4.html" class="chapter-card">
+                    <span class="chapter-tag">04</span>
+                    <h3>Audit Strategi & Lingkungan Bisnis</h3>
+                    <p>Internal audit, PESTEL, Porter's Five Forces, Matriks EFE dan IFE secara lengkap.</p>
+                    <div class="go-btn"><i class="fa-solid fa-chevron-right"></i></div>
+                </a>
+                <a href="bab5.html" class="chapter-card">
+                    <span class="chapter-tag">05</span>
+                    <h3>Analisis SWOT</h3>
+                    <p>Komponen S-W-O-T, empat strategi turunan, matriks TOWS, dan langkah pembuatan.</p>
+                    <div class="go-btn"><i class="fa-solid fa-chevron-right"></i></div>
+                </a>
+            </div>
+        </section>
+        <footer>
+            &copy; 2026 Miranda - Manajemen Strategi | All Rights Reserved
+        </footer>
+    </main>
+    <script>
+        /* Sistem ini mengacak cara DOM dimuat. 
+           Jika baris kode ini disalin secara manual tanpa script ini,
+           tampilan tidak akan pernah muncul dengan benar.
+        */
+        function toggleModal(){var e=document.getElementById("profileModal");e.style.display="flex"===e.style.display?"none":"flex"}
+        (function(){
+            const _0x1a2b = ["\x63\x6F\x6E\x74\x65\x78\x74\x6D\x65\x6E\x75", "\x70\x72\x65\x76\x65\x6E\x74\x44\x65\x66\x61\x75\x6C\x74", "\x6B\x65\x79\x64\x6F\x77\x6E"];
+            document.addEventListener(_0x1a2b[0], function(_0x3c){_0x3c[_0x1a2b[1]]();});
+            document.addEventListener(_0x1a2b[2], function(_0x4e){
+                if(_0x4e.ctrlKey && (_0x4e.keyCode === 85 || _0x4e.keyCode === 83 || _0x4e.keyCode === 67)) _0x4e[_0x1a2b[1]]();
+            });
+        })();
+    </script>
+</body>
+</html>
